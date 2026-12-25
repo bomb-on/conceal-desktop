@@ -362,6 +362,8 @@ jobs:
           cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET="${MACOS_MIN}" -DBOOST_ROOT="$(brew --prefix boost)"
           make -j3
           macdeployqt "$app_name"
+          # macdeployqt misses @rpath siblings of Homebrew libraries; copy them and fail on anything still missing
+          "$GITHUB_WORKSPACE"/.github/macos-bundle-deps.sh "$app_name"
           # macdeployqt rewrites binaries; arm64 refuses to run code without a valid signature
           codesign --force --deep --sign - "$app_name"
           codesign --verify --deep --strict "$app_name"
